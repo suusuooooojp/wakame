@@ -1,0 +1,8 @@
+{
+  "name": "WakameTube Plus",
+  "description": "wakame - WakameTube Plus (wkt-plus)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

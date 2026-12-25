@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ヘルプ</title>
+  <script src="/js/tailwindcss.js"></script>
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+  <script src="/js/tube.js"></script>
+<style>
+    .faq-content a {
+      color: #60a5fa;
+      text-decoration: underline;
+      transition: color 0.3s ease;
+    }
+
+    .faq-content a:hover {
+      color: #2563eb;
+    }
+</style>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+    <script data-q="<%= typeof query !== 'undefined' ? query : '' %>">wktHeader()</script>
+
+  <div class="max-w-4xl mx-auto py-12 px-6 mt-20">
+    <h1 class="text-4xl font-bold mb-4 text-center">ヘルプページ</h1>
+  <div class="flex justify-center mt-6">
+    <input type="text" id="search" placeholder="ヘルプを検索..."
+      class="w-full max-w-md p-2 border rounded-lg shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-black">
+  </div>
+    <p class="text-center text-gray-400 text-lg mb-8">
+      使い方を書いてるよ。
+    </p>
+    
+    <div class="space-y-4" id="app-list">
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">基本的な使い方について</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>まずは<a href="/wkt">ホーム</a>に移動してみて。それで、検索バーにキーワードを入力して検索！<br>
+          動画が出てくるから、見たい動画のサムネイル(画像)を押してね。再生ページに移動するよ。  <div class="bg-yellow-600 text-white p-3 rounded-lg mt-4">
+        <h3 class="font-semibold text-xl">⚠️ 動画を連打しないでください！</h3>
+          <p>動画ページにすぐに移動しなくても、<strong>連打しないで下さい</strong>。サーバーに余計な負荷がかかってしまいます...。あまりにも負荷が大きい場合、アクセスを拒否させていただきます。</p>
+        </div><div class="bg-blue-600 text-white p-3 rounded-lg mt-4">
+           <h3 class="font-semibold text-xl">ℹ️ 初回再生時にチュートリアルが表示されます</h3>
+            <p>あなたの端末がYouTubeの埋め込みを制限していない場合、通常の再生方法よりも埋め込みで視聴した方が良いです。確認してみてね</p>
+        </div>
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">履歴を隠したい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>ホーム画面の上に「😎シークレット」というボタンがあるので、それがONになっているかを確認して下さい（デフォルトで既にONになっています。）。OFFになっていればそれを押してONにしましょう。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">ショート動画が見たい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><strong>わかめtube Plus自体はショート動画には対応していません。</strong>ですが搭載されている<a href="/other/xerox#/shorts">XeroxYT-NT</a>にはショート動画が実装されているのでこちらを使って下さい！</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">わかめtube Plusを作ってみたい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><strong>ありがとうございます！</strong>GitHubのリポジトリは <a href="https://github.com/toka-kun/wkt-Plus" target="_blank" rel="noopener noreferrer">https://github.com/toka-kun/wkt-Plus</a> にあるので、ForkしてRenderなどにデプロイしてみて下さい！</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">動画の再生方法について</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>動画の再生方法には、通常、Education、Nocookieの３種類があります。<br><br>
+          <strong>- 通常</strong>: 通常通りストリームURLを取得して再生を行います<br>
+          <strong>- Education</strong>: YouTubeEducationを埋め込んで再生を行います<br>
+          <strong>- Nocookie</strong>: YouTube-Nocookieを埋め込んで再生を行います<br><br>
+          埋め込みの方が圧倒的に良いパフォーマンスをするので、規制されないのであれば埋め込みで見ることをお勧めします。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">おすすめの使い方</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>動画再生ページに移動できたら、右側にある「サイドバーを隠す」を押してみて下さい。見やすいかも</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 「☁️ プロキシ経由で再生」って何？</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>通常再生でさえブロックされてしまう人用の最終手段で、自分で作ったプロキシを使用することも可能です。<br>プロキシを使用することで視聴できない特定の動画が見れるようになるということはなく、再生が不安定になるため、使用する必要がない場合は非推奨です。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 画質・音質を変更したい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>サイドバー（非表示にしている場合は動画の下）にある<strong>「コントロール」</strong>ボタンをクリックしてください。画質や音質を変更するオプションが表示されます。  <div class="bg-red-500 text-white p-3 rounded-lg mt-4">
+       <h3 class="font-semibold text-xl">❗ 音がずれてしまう場合</h3>
+         <p>統合ストリームとm3u8以外の再生は、<strong>動画と音声を別々で</strong>読み込んで再生しています。音がずれていると感じた場合は、一度再生を停止して、少し待ってから再び再生して下さい。どうしてもズレている場合は音質を変更して下さい。</p>
+       </div></p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 各画質・音質の違いがわからない！</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><strong>画質選択のところには 「画質 (ファイル形式)」と入っています。</strong>これは使用したサーバーによって取得できる情報が違い、わかめtube Plusではできる限り全て表示させる方針を取っています。ちなみにm3u8の場合は言語も表示させています。<br><br>
+          <strong>ファイル形式の違い↓</strong><br>
+          <strong>- 統合</strong>: デフォルトの360pです。映像と音声が一緒なので音がずれません。360pでいいならこれが一番オススメ。<br>
+          <strong>- m3u8</strong>: 使用するサーバーによって取得できるかどうかが異なります。映像と音声が一緒なので音がずれません。<br>
+          <strong>- mp4</strong>: 1080p以下の全ての画質にあります。<br>
+          <strong>- webm</strong>: 360pにしかなかったり全画質にあったりします。旧わかめtubeではwebmのみ取得されていました。<br><br>
+          <strong>音声選択のところには「音質 - 言語 (ファイル形式)」と入っています。</strong>これは使用したサーバーによって取得できる情報が違い、わかめtube Plusではできる限り全て表示させる方針を取っています。<br><br>
+          <strong>ファイル形式の違い↓</strong><br>
+          <strong>- m4a</strong>: 高ビットレートに最適で、元の音に極めて近い高音質を出せます。<br>
+          <strong>- webm</strong>: 低ビットレートでも音質劣化が少なく非常に優秀です。通信量を抑えたい用途に最適。<br>
+          基本的にはビットレートの数字が大きいほど高音質という理解でOKです。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: サーバーを変更したい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>サイドバーにある<strong>「コントロール」</strong>ボタン、もしくは<strong>「設定」</strong>ボタンををクリックしてください。サーバーを変更するオプションが表示されます。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 各サーバーの違いがわからない！</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>わかめtube Plusでは、様々なAPIからストリーミングURLを取得できるようになっています。<br><br>
+          <strong>- Invidious API</strong>: デフォルトでこのAPIを使用します。最も信頼でき、長年世界中の「YouTubeの追跡から逃れたい！」という人々の動画視聴を支え続けています。旧わかめtubeではdirectサーバーと呼ばれていました。<br>
+          <strong>- AceThinker API</strong>: AceThinker系列のダウンローダーのAPIです。<br>
+          <strong>- Freemake API</strong>: 世界で最も使われているダウンローダーであるFreemakeのAPIで、最も安定しています。InvidiousやAceThinkerで再生エラーが起こる場合でもこのAPIならうまく行ったりします。<br><br>
+          <strong>- SiaTube API</strong>: しあtubeで使用されているAPIです。<br><br>
+          <strong>- MIN-Tube2 API</strong>: MIN-Tube2で使用されているAPIです。ただしこのAPI自体が動画情報をInvidousから取得しているので、これを使うのであればInvidious APIを推奨しています。
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 「エラー: Request failed with status code 503」と出てきた。</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>動画を取得できない、動画を再生できない状態です。サーバーを変更したり再読み込みしたりしてみてください。それでも上手くいかない場合、時間をおいて試してみて下さいね。<div class="bg-yellow-600 text-white p-3 rounded-lg mt-4">
+        <h3 class="font-semibold text-xl">⚠️ 再読み込みを連打しないでください！</h3>
+          <p>再生できなくても連続で再読み込みを行わないで下さい。サーバーに余計な負荷がかかってしまいます...。あまりにも負荷が大きい場合、アクセスを拒否させていただきます。</p>
+        </div></p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 「エラー: Request failed with status code 403」と出てきた。</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>リクエスト過多でそのサイトが上手く動かなくなっている可能性があります。別のわかめtubeを使ってみてください。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 「エラー: timeout of なんちゃらms exceeded」と出てきた。</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>サーバーが応答しなかったことを意味します。サーバーを変更してお試しください。<div class="bg-yellow-600 text-white p-3 rounded-lg mt-4">
+        <h3 class="font-semibold text-xl">⚠️ 再読み込みを連打しないでください！</h3>
+          <p>再生できなくても連続で再読み込みを行わないで下さい。サーバーに余計な負荷がかかってしまいます...。あまりにも負荷が大きい場合、アクセスを拒否させていただきます。</p>
+        </div></p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">通常再生: 動画が00:00になって再生できない</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>まずはコントロールから画質や音質を変更してみて下さい。それでも無理なら再読み込み、どうしても無理ならサーバーを変更してみてください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">Education、Nocookie再生: 動画が再生できない</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>「この動画には年齢制限が設けられており、YouTube でのみご視聴いただけます。」<br>
+          「動画を再生できません 他のウェブサイトでの再生は、動画の所有者によって無効にされています」<br>
+          再生しようとしている動画が埋め込みに対応していないだけのため、その動画のみ通常再生にして下さい。<br>
+          また、この再生方法は地域によっては普通に規制されてるので、規制画面や画面が暗いという場合は、再生方法を通常にしてお楽しみください。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">Education再生: 「エラーコード: 152-5」が表示される</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>Toka_Kun_追記: EducationのURLパラメーターをToka_Kun_のものに変更したため、エラーコードは出なくなりました。Educationで再生を行っている時、エラーコード:152-5と表示されて動画が再生できなくなることがあります。これは一時的なものなので、少し待ってからお試し下さい。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">Nocookie再生: さっきまで普通に使えてたのに急にログインをするように求めてきた</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>Nocookieで何時間も視聴しているとそうなります。一旦目を休めよう。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">関連動画が表示されません</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>Toka_Kun_追記: 2025/03/26に復活させました。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">サイドバーが消えてしまった</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>動画再生ページの右下にある「サイドバーを開く」ボタンをクリックしてみてください。サイドバーを開くことができます。</p>
+        </div>
+      </div>
+      
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">トレンドページ</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><a href="/wkt/trend">トレンドページ</a>は、日本で伸びている動画をリアルタイムで更新します。現在はsiawaseokさんのもの（ライブ配信はInvidious）を使用していますが、かつてはわかめtube内でよく再生されている動画が表示されていました。</p>
+        </div>
+      </div>
+      
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">再生履歴</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><a href="/wkt/cl/history">再生履歴</a>はブラウザのローカルストレージに保存されるため、履歴情報はサーバーに保存されません。削除された履歴の復元は不可能です。Toka_Kun_追記: いくらでも保存されるようにしました。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">検索履歴</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><a href="/wkt/cl/shistory">検索履歴</a>はブラウザのローカルストレージに保存されるため、履歴情報はサーバーに保存されません。検索ページで「検索履歴をサジェストに表示」をONにすることでサジェストに履歴が表示されるようになります。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">お気に入り</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p><a href="/wkt/cl/fav">お気に入り</a>はブラウザのローカルストレージに保存されるため、お気に入り情報はサーバーに保存されません。削除されたお気に入りの復元は不可能です。何件でも登録できます。再生ページのチャンネルの横の星ボタンを押すことで登録できるよ。</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">正直わかめtube Plusよりも好きなYouTubeサイトがある</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>それなら<a href="/other">他のYouTubeサイト</a>に行ってみて下さい。見つかるかも？</p>
+        </div>
+      </div>
+
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">Proxyが欲しい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>Toka_Kun_追記: <a href="/tools">プロキシ＆ツールページ</a>にあります。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">ゲームを増やして</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>Toka_Kun_追記: 2026/03/29に増やしました。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">前のバージョンと何が変わりましたか？</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>UIが大幅に変わったように見えますが、それ以上にバックエンドが強化されています。あなたには非常に多くの選択肢があります:)</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">起動が遅いです</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>起動時に日本語用のクライアントの設定を行うため、起動に時間がかかります。しゃーない。起動してしまえば早くなるよ。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">問い合わせがしたい</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>わかめtube Plusに関する問い合わせは<a href="/blog/b/form">こちら</a>からお願いします。</p>
+        </div>
+      </div>
+  
+      <div class="faq-item bg-gray-800 rounded-lg shadow-md">
+        <button class="faq-btn w-full text-left px-6 py-4 flex justify-between items-center text-lg font-medium text-gray-200 hover:text-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span class="faq-title">問い合わせたのに返ってきません</span>
+          <svg class="h-6 w-6 transform transition-transform duration-200 faq-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </button>
+        <div class="faq-content px-6 py-4 hidden bg-gray-700 text-gray-300">
+          <p>あなたのScratchやPadletのアカウントのリンクがないと、そもそも返信できません。あなたのScratchやPadletのアカウントのリンクを添えてもう一度送ってみて下さい。
+          <br>また、「みれない」「使えない」とだけ書いて送られてきたり、ヘルプを読めば分かることを聞かれてもこっちはどうしようもないのでご了承下さい。</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+    $(document).ready(function() {
+      $('.faq-btn').click(function() {
+        const content = $(this).next('.faq-content');
+        const icon = $(this).find('.faq-icon');
+        content.toggleClass('hidden');
+        icon.toggleClass('rotate-180');
+      });
+    });
+    const searchInput = document.getElementById('search');
+    const toolList = document.getElementById('app-list');
+    const tools = document.querySelectorAll('.faq-item');
+
+    searchInput.addEventListener('input', function() {
+        const searchText = searchInput.value.toLowerCase();
+        tools.forEach(tool => {
+            const title = tool.querySelector('.faq-title').textContent.toLowerCase();
+            const description = tool.querySelector('.faq-content').textContent.toLowerCase();
+            if (title.includes(searchText) || description.includes(searchText)) {
+                tool.style.display = '';
+            } else {
+                tool.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+
+</body>
+</html>

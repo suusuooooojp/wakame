@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>急上昇</title>
+
+  <meta name="description" content="まっしろになってゆく">
+  <meta property="og:title" content="わかめtube">
+  <meta property="og:description" content="まっしろになってゆく">
+  <meta property="og:site_name" content="わかめtube | まっしろになっていく">
+  <meta property="og:image" content="https://cdn.glitch.global/5b8b419f-e61e-4533-9e15-5b2805b88d0e/IMG_1111_Original.jpeg">
+  <meta name="theme-color" content="#1F2937">
+
+  <link rel="stylesheet" href="/css/page.css">
+  <script src="/js/tailwindcss.js"></script>
+
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+  <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+  <script src="/js/tube.js"></script>
+
+  <style>
+    .ui-autocomplete { z-index: 1000 !important; }
+    body { background-color: #111827; } 
+    /* タブのスタイル調整 */
+    .tab-btn { transition: all 0.2s; cursor: pointer; }
+    /* 検索ボックスの余白設定（search.ejsと統一） */
+    .searchbox { padding-right: 30px; }
+  </style>
+</head>
+
+<body class="bg-gray-900 text-white font-sans antialiased">
+
+  <script data-q="<%= typeof query !== 'undefined' ? query : '' %>">wktHeader()</script>
+  
+  <div class="container mx-auto p-4 mt-20">
+      <div class="flex space-x-6 mb-6 border-b border-gray-700 text-lg overflow-x-auto whitespace-nowrap" id="tabs">
+          <button id="tab-trend" class="tab-btn pb-2 text-white font-bold border-b-2 border-blue-500">急上昇</button>
+          <button id="tab-gaming" class="tab-btn pb-2 text-gray-400 font-bold hover:text-white hidden">ゲーム</button>
+          <button id="tab-music" class="tab-btn pb-2 text-gray-400 font-bold hover:text-white hidden">音楽</button>
+          <button id="tab-live" class="tab-btn pb-2 text-gray-400 font-bold hover:text-white hidden">ライブ</button>
+          <button id="tab-shell" class="tab-btn pb-2 text-gray-400 font-bold hover:text-white hidden">Shell Shockers</button>
+      </div>
+
+      <div id="trend-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"></div>
+      <div id="gaming-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 hidden"></div>
+      <div id="music-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 hidden"></div>
+      <div id="live-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 hidden"></div>
+      <div id="shell-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12 hidden"></div>
+
+  </div>
+
+  <script>
+  /* -----------------------------------------------
+     1. データ描画: トレンド動画とタブの制御
+  ----------------------------------------------- */
+  document.addEventListener("DOMContentLoaded", () => {
+      
+      const base64Data = <%- JSON.stringify(typeof topVideos_base64 !== 'undefined' ? topVideos_base64 : null).replace(/</g, '\\u003c') %>;
+      const invData = <%- JSON.stringify(typeof topVideos_inv !== 'undefined' ? topVideos_inv : null).replace(/</g, '\\u003c') %>;
+      const shellData = <%- JSON.stringify(typeof topVideos_shell !== 'undefined' ? topVideos_shell : null).replace(/</g, '\\u003c') %>;
+
+      const trendContainer = document.getElementById("trend-container");
+      const gamingContainer = document.getElementById("gaming-container");
+      const musicContainer = document.getElementById("music-container");
+      const liveContainer = document.getElementById("live-container");
+      const shellContainer = document.getElementById("shell-container");
+
+      const tabTrend = document.getElementById("tab-trend");
+      const tabGaming = document.getElementById("tab-gaming");
+      const tabMusic = document.getElementById("tab-music");
+      const tabLive = document.getElementById("tab-live");
+      const tabShell = document.getElementById("tab-shell");
+
+      let sourceTrend = "none";
+      let trendingList = [];
+
+      // ① 急上昇(Trending)、ゲーム、音楽のデータ割り当て (配列チェックを追加)
+      if (base64Data && Array.isArray(base64Data.trending) && base64Data.trending.length > 0) {
+          sourceTrend = "base64";
+          trendingList = base64Data.trending;
+          
+          if (Array.isArray(base64Data.gaming) && base64Data.gaming.length > 0) {
+              tabGaming.classList.remove("hidden");
+              renderVideos(base64Data.gaming, gamingContainer, "base64");
+          }
+          if (Array.isArray(base64Data.music) && base64Data.music.length > 0) {
+              tabMusic.classList.remove("hidden");
+              renderVideos(base64Data.music, musicContainer, "base64");
+          }
+      }
+      
+      // 急上昇を描画
+      if (Array.isArray(trendingList)) {
+          renderVideos(trendingList, trendContainer, sourceTrend);
+      }
+
+      // ② ライブのデータ割り当て (Invidious)
+      if (Array.isArray(invData) && invData.length > 0) {
+          tabLive.classList.remove("hidden");
+          renderVideos(invData, liveContainer, "inv");
+      }
+
+      // ③ Shell Shockers のデータ割り当て
+      if (Array.isArray(shellData) && shellData.length > 0) {
+          tabShell.classList.remove("hidden");
+          renderVideos(shellData, shellContainer, "shell");
+      }
+
+      /* =========================================
+          タブ切り替えロジック
+      ========================================= */
+      const tabs = [
+          { btn: tabTrend, container: trendContainer, activeColor: "border-blue-500" },
+          { btn: tabGaming, container: gamingContainer, activeColor: "border-green-500" },
+          { btn: tabMusic, container: musicContainer, activeColor: "border-red-500" },
+          { btn: tabLive, container: liveContainer, activeColor: "border-yellow-500" },
+          { btn: tabShell, container: shellContainer, activeColor: "border-purple-500" }
+      ];
+
+      function switchTab(selectedBtn) {
+          tabs.forEach(tab => {
+              if (tab.btn === selectedBtn) {
+                  tab.btn.classList.add("text-white", "border-b-2", tab.activeColor);
+                  tab.btn.classList.remove("text-gray-400");
+                  tab.container.classList.remove("hidden");
+              } else {
+                  tab.btn.classList.remove("text-white", "border-b-2", tab.activeColor);
+                  tab.btn.classList.add("text-gray-400");
+                  tab.container.classList.add("hidden");
+              }
+          });
+      }
+
+      tabTrend.addEventListener("click", () => switchTab(tabTrend));
+      tabGaming.addEventListener("click", () => switchTab(tabGaming));
+      tabMusic.addEventListener("click", () => switchTab(tabMusic));
+      tabLive.addEventListener("click", () => switchTab(tabLive));
+      tabShell.addEventListener("click", () => switchTab(tabShell));
+
+      /* =========================================
+          描画・フォーマット関数群
+      ========================================= */
+      // HTMLエスケープ処理 (XSS・表示崩れ対策)
+      function escapeHTML(str) {
+          if (!str) return "";
+          return String(str)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&#39;");
+      }
+
+      function timeAgo(publishedAt) {
+          if (!publishedAt) return "";
+          if (typeof publishedAt === 'string' && publishedAt.includes('ago')) return publishedAt;
+
+          const now = new Date();
+          const published = new Date(publishedAt);
+          if (isNaN(published.getTime())) return publishedAt;
+
+          const diffMs = now - published;
+          const diffMin = Math.floor(diffMs / 60000);
+          const diffHr = Math.floor(diffMin / 60);
+          const diffDay = Math.floor(diffHr / 24);
+          const diffMonth = Math.floor(diffDay / 30);
+          const diffYear = Math.floor(diffDay / 365);
+
+          if (diffMin < 60) return `${diffMin}分前`;
+          if (diffHr < 24) return `${diffHr}時間前`;
+          if (diffDay < 30) return `${diffDay}日前`;
+          if (diffYear < 1) return `${diffMonth}ヶ月前`;
+          return `${diffYear}年前`;
+      }
+
+      function parseDuration(duration) {
+          if (duration === undefined || duration === null || duration === "") return "";
+          if (typeof duration === "number" || /^\d+$/.test(duration)) {
+              const totalSeconds = parseInt(duration, 10);
+              const h = Math.floor(totalSeconds / 3600);
+              const m = Math.floor((totalSeconds % 3600) / 60);
+              const s = totalSeconds % 60;
+              if (h > 0) return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+              return `${m}:${s.toString().padStart(2, '0')}`;
+          }
+
+          const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+          if (!match) return "";
+          const hours = (match[1] || '').replace('H', '');
+          const minutes = (match[2] || '').replace('M', '');
+          const seconds = (match[3] || '').replace('S', '');
+
+          if (hours) return `${hours}:${minutes.padStart(2, '0')}:${seconds.padStart(2, '0')}`;
+          return `${minutes || '0'}:${seconds.padStart(2, '0')}`;
+      }
+
+      function safeImgUrl(raw) {
+          const s = String(raw || "").trim();
+          if (s.startsWith("/wkt/")) return s;
+          try {
+              const u = new URL(s);
+              return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+          } catch {
+              return "";
+          }
+      }
+
+      function renderVideos(videos, containerElement, source) {
+          containerElement.innerHTML = "";
+          // 配列でない場合は処理を中断（文字列によるエラーを防止）
+          if (!videos || !Array.isArray(videos) || videos.length === 0) return;
+
+          videos.forEach(item => {
+              let rawId, title, channel, rawChannelId, publishedAt, durationText, viewCount, channelIcon, thumbnailUrl, isLive;
+
+              isLive = false;
+
+              if (source === "base64") {
+                  rawId = item.id;
+                  title = item.title;
+                  channel = item.channel;
+                  rawChannelId = item.channelId;
+                  publishedAt = timeAgo(item.publishedAt);
+                  durationText = parseDuration(item.duration);
+                  viewCount = Number(item.viewCount).toLocaleString();
+                  channelIcon = item.channelIcon || "";
+                  thumbnailUrl = (item.thumbnails && item.thumbnails.standard && item.thumbnails.standard.url)
+                                  ? item.thumbnails.standard.url
+                                  : "";
+              }
+              else if (source === "inv") {
+                  rawId = item.videoId;
+                  title = item.title;
+                  channel = item.author;
+                  rawChannelId = item.authorId;
+                  publishedAt = item.publishedText || timeAgo(item.published * 1000);
+                  isLive = (item.lengthSeconds === 0 || item.lengthSeconds === "0");
+                  durationText = parseDuration(item.lengthSeconds);
+                  viewCount = item.viewCount ? Number(item.viewCount).toLocaleString() : "";
+
+                  if (item.authorThumbnails && item.authorThumbnails.length > 0) {
+                      const sortedThumbs = [...item.authorThumbnails].sort((a, b) => (b.height || 0) - (a.height || 0));
+                      channelIcon = sortedThumbs[0].url;
+                  } else {
+                      channelIcon = "";
+                  }
+                  thumbnailUrl = "";
+              }
+              else if (source === "shell") {
+                  rawId = item.id;
+                  title = item.title;
+                  channel = item.author;
+                  rawChannelId = item.channelId;
+                  publishedAt = timeAgo(item.publishedAt);
+                  durationText = parseDuration(item.duration);
+                  viewCount = Number(item.viewCount).toLocaleString();
+                  channelIcon = item.channelIcon || "";
+                  thumbnailUrl = "";
+              }
+
+              const idStr = String(rawId || "");
+              if (!/^[a-zA-Z0-9_-]{11}$/.test(idStr)) return;
+              const chIdStr = String(rawChannelId || "");
+              const safeChannelUrl = /^[a-zA-Z0-9_@.-]{1,100}$/.test(chIdStr)
+                  ? `/wkt/c/${encodeURIComponent(chIdStr)}`
+                  : "#";
+              const safeThumb = escapeHTML(safeImgUrl(thumbnailUrl) || `/wkt/back/vi/${encodeURIComponent(idStr)}/mqdefault.jpg`);
+              const safeIcon = escapeHTML(safeImgUrl(channelIcon));
+
+              const badgeClass = isLive ? "bg-red-600 bg-opacity-90" : "bg-black bg-opacity-80";
+              const badgeText = escapeHTML(isLive ? "ライブ" : durationText);
+              const safeTitle = escapeHTML(title);
+              const safeChannel = escapeHTML(channel);
+              const safeViews = escapeHTML(viewCount);
+              const safePublished = escapeHTML(publishedAt);
+
+              const html = `
+                <div class="result-item bg-gray-800 p-4 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+                    <a href="/wkt/watch/${encodeURIComponent(idStr)}?trend" class="block relative group">
+                        <img loading="lazy" src="${safeThumb}" alt="${safeTitle}" class="w-full h-auto rounded aspect-video object-cover">
+                        <span class="absolute bottom-1 right-1 ${badgeClass} text-white text-xs px-1.5 py-0.5 rounded font-medium">
+                            ${badgeText}
+                        </span>
+                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+                    </a>
+
+                    <div class="mt-3 flex items-start space-x-3">
+                        <a href="${safeChannelUrl}" class="flex-shrink-0">
+                            ${safeIcon
+                                ? `<img src="${safeIcon}" alt="${safeChannel}" class="w-9 h-9 rounded-full object-cover bg-gray-600 border border-gray-700">`
+                                : `<div class="w-9 h-9 rounded-full bg-gray-600 border border-gray-700"></div>`}
+                        </a>
+                        <div class="flex-1 min-w-0">
+                            <a href="/wkt/watch/${encodeURIComponent(idStr)}?trend">
+                                <p class="text-white font-bold text-sm leading-snug line-clamp-2 mb-1 group-hover:text-blue-400 transition">
+                                    ${safeTitle}
+                                </p>
+                            </a>
+                            <a href="${safeChannelUrl}" class="text-gray-400 text-xs hover:text-white transition mb-0.5 block truncate">
+                                ${safeChannel}
+                            </a>
+                            <p class="text-gray-500 text-xs">
+                               ${safeViews} 回視聴 • ${safePublished}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+              `;
+              containerElement.innerHTML += html;
+          });
+      }
+  });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>お気に入り - わかめ🎶</title>
+    <script src="/js/tailwindcss.js"></script>
+</head>
+<body class="bg-gray-900 text-white flex flex-col items-center">
+<header class="p-4 w-full flex justify-between items-center bg-gray-800 shadow-lg">
+    <h1 class="text-xl font-bold">⭐ お気に入り曲</h1>
+    <button onclick="window.location.href='/wakams'" class="p-3 bg-blue-600 rounded-lg hover:bg-blue-500 transition">🏠 ホーム</button>
+</header>
+
+<main id="favorites-list" class="p-4 w-full max-w-2xl flex flex-col gap-4">
+    <p class="text-center text-gray-400">お気に入りの曲はまだないみたいです🪧</p>
+</main>
+
+<div id="player-container" class="fixed bottom-0 left-0 w-full bg-gray-800 p-4 hidden flex items-center gap-4 shadow-lg">
+    <iframe id="player" class="w-full h-1/10"></iframe>
+</div>
+
+<footer class="p-4 text-center text-gray-500">🎵 Wakamc Music Player 🎵</footer>
+
+<script>
+    function safeArtworkUrl(url) {
+        try {
+            const parsed = new URL(String(url || ''));
+            return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+        } catch {
+            return '';
+        }
+    }
+
+    function loadFavorites() {
+        const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        const favoritesList = document.getElementById('favorites-list');
+        favoritesList.replaceChildren();
+
+        if (favorites.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-center text-gray-400';
+            empty.textContent = 'お気に入りの曲がありません。';
+            favoritesList.appendChild(empty);
+            return;
+        }
+
+        favorites.forEach(track => {
+            const trackId = /^\d+$/.test(String(track?.id || '')) ? String(track.id) : '';
+            const trackElement = document.createElement('div');
+            trackElement.className = "flex items-center gap-4 p-4 border border-gray-700 bg-gray-800 hover:bg-gray-700 transition rounded-lg shadow-md";
+
+            const artwork = document.createElement('img');
+            artwork.src = safeArtworkUrl(track?.artwork_url);
+            artwork.alt = 'Artwork';
+            artwork.className = 'w-20 h-20 rounded-lg shadow-md';
+
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'flex-1';
+            const titleP = document.createElement('p');
+            titleP.className = 'font-bold text-lg';
+            titleP.textContent = String(track?.title || '');
+            infoDiv.appendChild(titleP);
+
+            const btnDiv = document.createElement('div');
+            btnDiv.className = 'flex gap-2';
+
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = 'play-btn p-3 bg-gray-500 hover:bg-gray-400 rounded-lg transition text-white text-xl';
+            playBtn.setAttribute('data-track-id', trackId);
+            const playIcon = document.createElement('img');
+            playIcon.src = 'https://cdn.glitch.global/44a02c72-aa32-4a7b-bb98-801035391fbc/IMG_3047.png?v=1743129550178';
+            playIcon.className = 'w-6 h-6';
+            playBtn.appendChild(playIcon);
+
+            const favBtn = document.createElement('button');
+            favBtn.type = 'button';
+            favBtn.className = 'favorite-btn text-xl';
+            favBtn.setAttribute('data-id', trackId);
+            const favIcon = document.createElement('img');
+            favIcon.src = isFavorite(trackId)
+                ? 'https://cdn.glitch.global/44a02c72-aa32-4a7b-bb98-801035391fbc/IMG_3046.png?v=1743129355035'
+                : 'https://cdn.glitch.global/44a02c72-aa32-4a7b-bb98-801035391fbc/IMG_3045.png?v=1743129356031';
+            favIcon.alt = 'Favorite';
+            favIcon.className = 'w-6 h-6';
+            favBtn.appendChild(favIcon);
+
+            btnDiv.append(playBtn, favBtn);
+            trackElement.append(artwork, infoDiv, btnDiv);
+            favoritesList.appendChild(trackElement);
+        });
+    }
+
+    document.addEventListener('click', function(event) {
+        if (event.target.closest('.play-btn')) {
+            const trackId = event.target.closest('.play-btn').getAttribute('data-track-id');
+            playTrack(trackId);
+        }
+        if (event.target.closest('.favorite-btn')) {
+            const trackId = event.target.closest('.favorite-btn').getAttribute('data-id');
+            toggleFavorite(trackId);
+        }
+    });
+
+    function playTrack(trackId) {
+        if (!/^\d+$/.test(String(trackId || ''))) return;
+        const playerContainer = document.getElementById('player-container');
+        const player = document.getElementById('player');
+        player.src = `https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/${encodeURIComponent(trackId)}&color=%23ff5500&auto_play=true`;
+        playerContainer.classList.remove('hidden');
+    }
+
+    function isFavorite(trackId) {
+        const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        return favorites.some(track => String(track.id) === String(trackId));
+    }
+
+    function toggleFavorite(trackId) {
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        const index = favorites.findIndex(track => String(track.id) === String(trackId));
+        if (index !== -1) {
+            if (confirm("本当にお気に入りを解除しますか？")) {
+            favorites.splice(index, 1);
+            showMessage("1件のお気に入りを解除しました");
+            }
+        } else {
+            favorites.push({ id: trackId, artwork_url: '', title: 'Unknown' });
+        }
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+        loadFavorites();
+    }
+
+    loadFavorites();
+  
+function showMessage(text) {
+    const alertMessage = document.createElement('div');
+    alertMessage.classList.add(
+        'fixed', 'top-4', 'right-4', 'bg-gradient-to-r', 
+        'from-gray-800', 'to-gray-600', 'text-white', 
+        'p-5', 'rounded-lg', 'shadow-xl', 'opacity-90', 
+        'z-50', 'transform', 'scale-90', 'transition-transform', 
+        'border-2', 'border-indigo-500'
+    );
+    const icon = document.createElement('span');
+    icon.className = 'font-semibold';
+    icon.textContent = 'ℹ︎ ';
+    const msg = document.createElement('span');
+    msg.textContent = String(text ?? '');
+    alertMessage.append(icon, msg);
+    document.body.appendChild(alertMessage);
+    setTimeout(() => {
+        alertMessage.style.transform = 'translateX(0) scale(1)';
+    }, 0);
+    setTimeout(() => {
+        alertMessage.style.opacity = '0';
+        alertMessage.style.transform = 'translateX(100%) scale(1.1)';
+        setTimeout(() => alertMessage.remove(), 1000);
+    }, 3500);
+}
+</script>
+</body>
+</html>

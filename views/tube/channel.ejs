@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= channel.metadata.title || "チャンネル" %></title>
+    <link rel="stylesheet" href="/css/page.css">
+    <script src="/js/tailwindcss.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+    <script src="/js/tube.js"></script>
+    <style>
+        .tab-btn  { transition: all 0.2s; cursor: pointer; }
+        .sort-btn { transition: all 0.2s; cursor: pointer; }
+        .result-item { position: relative; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+
+<script data-q="<%= typeof query !== 'undefined' ? query : '' %>">wktHeader()</script>
+
+<div class="container mx-auto p-3 mt-20">
+
+    <img src="<%= safeHttpUrl(channel.header?.content?.banner?.image?.[0]?.url || '') %>" class="w-full h-auto mr-4">
+    <div class="bg-gray-800 p-8 rounded-lg shadow-lg mt-4">
+        <div class="flex items-center mb-6">
+            <img src="<%= safeHttpUrl(channel.metadata.avatar?.[0]?.url || '') %>" class="w-20 h-20 rounded-full mr-4">
+            <div>
+                <h1 class="text-3xl font-bold"><%= channel.metadata.title %></h1>
+                <p class="text-gray-400 text-sm"><%= channel.header?.content?.metadata?.metadata_rows?.[0]?.metadata_parts?.[0]?.text || "" %>  -  <%= channel.header?.content?.metadata?.metadata_rows?.[1]?.metadata_parts?.[1]?.text || "" %></p>
+                <p class="text-gray-500 text-sm mt-2"><%= channel.header?.content?.metadata?.metadata_rows?.[1]?.metadata_parts?.[0]?.text || "" %></p>
+            </div>
+            <%# 履歴・お気に入りに入れる内容。tube.js が読み取る %>
+            <button id="wktFavBtn" class="ml-auto flex-shrink-0 p-2 rounded-full bg-gray-500" aria-label="お気に入り" data-entry="<%= JSON.stringify({
+                type: 'channel',
+                channelId: channelId,
+                channelName: String(channel.metadata.title || ''),
+                channelIcon: String(channel.metadata.avatar?.[0]?.url || ''),
+                subsc: String(channel.header?.content?.metadata?.metadata_rows?.[1]?.metadata_parts?.[0]?.text || ''),
+                videos: String(channel.header?.content?.metadata?.metadata_rows?.[1]?.metadata_parts?.[1]?.text || '')
+            }) %>">
+                <img src="https://wsrv.nl/?url=https://kotonohaworks.com/free-icons/wp-content/uploads/kkrn_icon_hoshi_4.png" alt="お気に入り" class="w-8 h-8">
+            </button>
+        </div>
+        <p class="text-gray-400 mt-4"><%= channel.metadata.description || "" %></p>
+    </div>
+
+    <%# ===== タブバー（trend.ejs同様にデータ属性でカラーを設定）===== %>
+    <div class="flex space-x-6 mb-6 border-b border-gray-700 text-lg overflow-x-auto whitespace-nowrap mt-6" id="channel-tabs">
+        <button class="tab-btn pb-2 text-white font-bold border-b-2 border-blue-500" data-tab="home" data-color="border-blue-500">ホーム</button>
+        <button class="tab-btn pb-2 text-gray-400 font-bold hover:text-white" data-tab="videos" data-color="border-green-500">動画</button>
+        <button class="tab-btn pb-2 text-gray-400 font-bold hover:text-white" data-tab="shorts" data-color="border-red-500">ショート</button>
+        <button class="tab-btn pb-2 text-gray-400 font-bold hover:text-white" data-tab="live" data-color="border-yellow-500">ライブ</button>
+        <button class="tab-btn pb-2 text-gray-400 font-bold hover:text-white" data-tab="releases" data-color="border-purple-500">リリース</button>
+        <button class="tab-btn pb-2 text-gray-400 font-bold hover:text-white" data-tab="playlists" data-color="border-pink-500">再生リスト</button>
+    </div>
+
+    <%# ===== ホームタブ（サーバーサイド描画）===== %>
+    <div id="tab-home" class="tab-content">
+        <% if (shelves && shelves.length > 0) { %>
+            <% shelves.forEach(shelf => { %>
+                <% if (shelf.items && shelf.items.length > 0) { %>
+                <div class="mb-8">
+                    <h2 class="text-xl font-bold mb-3"><%= shelf.title?.text || '' %></h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <% shelf.items.forEach(v => { %>
+
+                            <%# ── 再生リスト／リリースカード ── %>
+                            <% if (v.itemType === 'playlist') { %>
+                                <div class="result-item bg-gray-800 p-4 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+                                    <a href="/wkt/p/<%= v.id %>" class="block relative group">
+                                        <% if (v.thumbnail) { %>
+                                            <img loading="lazy" src="<%= v.thumbnail %>" alt="<%= v.title %>" class="w-full h-auto rounded aspect-video object-cover">
+                                        <% } else { %>
+                                            <div class="w-full rounded aspect-video bg-gray-700 flex items-center justify-center text-gray-500 text-sm">サムネなし</div>
+                                        <% } %>
+                                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+                                    </a>
+                                    <div class="mt-3">
+                                        <a href="/wkt/p/<%= v.id %>">
+                                            <p class="text-white font-bold text-sm leading-snug line-clamp-2 mb-1 hover:text-blue-400 transition"><%= v.title %></p>
+                                        </a>
+                                        <p class="text-gray-500 text-xs">再生リスト<% if (v.count) { %> • <%= v.count %><% } %></p>
+                                    </div>
+                                </div>
+
+                            <%# ── チャンネルカード ── %>
+                            <% } else if (v.itemType === 'channel') { %>
+                                <div class="result-item bg-gray-600 p-4 rounded">
+                                    <a href="/wkt/c/<%= v.id %>">
+                                        <% if (v.thumbnail) { %>
+                                            <img loading="lazy" src="<%= v.thumbnail %>" alt="<%= v.title %>" class="w-full h-auto rounded">
+                                        <% } else { %>
+                                            <div class="w-full aspect-square rounded bg-gray-700 flex items-center justify-center text-gray-500 text-sm">サムネなし</div>
+                                        <% } %>
+                                    </a>
+                                    <div class="mt-2">
+                                        <p class="text-lg font-bold"><a href="/wkt/c/<%= v.id %>" class="hover:underline"><%= v.title %></a></p>
+                                        <% if (v.description) { %><p class="text-sm text-gray-400"><%= v.description %></p><% } %>
+                                        <p class="text-xs text-gray-500"><%= v.subscribers %><% if (v.videos) { %> • <%= v.videos %><% } %></p>
+                                    </div>
+                                </div>
+
+                            <%# ── 動画カード ── %>
+                            <% } else { %>
+                                <div class="result-item bg-gray-800 p-4 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+                                    <a href="/wkt/watch/<%= v.id %>" class="block relative group">
+                                        <img loading="lazy" src="/wkt/back/vi/<%= v.id %>/mqdefault.jpg" alt="<%= v.title %>" class="w-full h-auto rounded aspect-video object-cover">
+                                        <% if (v.isLive) { %><span class="absolute bottom-1 right-1 bg-red-600 bg-opacity-90 text-white text-xs px-1.5 py-0.5 rounded font-medium">ライブ</span><% } else if (v.duration) { %><span class="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-1.5 py-0.5 rounded font-medium"><%= v.duration %></span><% } %>
+                                        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+                                    </a>
+                                    <div class="mt-3">
+                                        <a href="/wkt/watch/<%= v.id %>">
+                                            <p class="text-white font-bold text-sm leading-snug line-clamp-2 mb-1 hover:text-blue-400 transition"><%= v.title %></p>
+                                        </a>
+                                        <p class="text-gray-500 text-xs"><%= v.views %><% if (v.published) { %> • <%= v.published %><% } %></p>
+                                    </div>
+                                </div>
+                            <% } %>
+                        <% }); %>
+                    </div>
+                </div>
+                <% } %>
+            <% }); %>
+        <% } else { %>
+            <p class="text-gray-400 py-8 text-center">コンテンツがありません。</p>
+        <% } %>
+
+        <%# ── ホームタブ用：UUボタンを追加 ── %>
+        <% const homePlaylistId = channelId.replace(/^UC/, 'UU'); %>
+        <div class="flex justify-center mt-10 mb-6">
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= homePlaylistId %>">
+              もっと読み込む
+            </a>
+        </div>
+    </div>
+
+    <%# ===== 動画タブ ===== %>
+    <div id="tab-videos" class="tab-content hidden mt-4">
+        <div id="videos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <% 
+           const videosPlaylistId = channelId.replace(/^UC/, 'UULF'); 
+           const videosPopularPlaylistId = channelId.replace(/^UC/, 'UULP'); 
+        %>
+        <div class="flex justify-center space-x-4 mt-10 mb-6">
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= videosPlaylistId %>">
+              もっと読み込む
+            </a>
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= videosPopularPlaylistId %>">
+              人気順に読み込む
+            </a>
+        </div>
+    </div>
+
+    <%# ===== ショートタブ ===== %>
+    <div id="tab-shorts" class="tab-content hidden mt-4">
+        <div id="shorts-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3"></div>
+
+        <% 
+           const shortsPlaylistId = channelId.replace(/^UC/, 'UUSH'); 
+           const shortsPopularPlaylistId = channelId.replace(/^UC/, 'UUPS'); 
+        %>
+        <div class="flex justify-center space-x-4 mt-10 mb-6">
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= shortsPlaylistId %>">
+              もっと読み込む
+            </a>
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= shortsPopularPlaylistId %>">
+              人気順に読み込む
+            </a>
+        </div>
+    </div>
+
+    <%# ===== ライブタブ ===== %>
+    <div id="tab-live" class="tab-content hidden mt-4">
+        <div id="live-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <% 
+           const livePlaylistId = channelId.replace(/^UC/, 'UULV'); 
+           const livePopularPlaylistId = channelId.replace(/^UC/, 'UUPV'); 
+        %>
+        <div class="flex justify-center space-x-4 mt-10 mb-6">
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= livePlaylistId %>">
+              もっと読み込む
+            </a>
+            <a class="px-6 py-3 bg-blue-600 text-white text-lg font-semibold rounded-full shadow-md hover:bg-blue-700 transition"
+               href="/wkt/p/<%= livePopularPlaylistId %>">
+              人気順に読み込む
+            </a>
+        </div>
+    </div>
+
+    <%# ===== リリースタブ ===== %>
+    <div id="tab-releases" class="tab-content hidden mt-4">
+        <div id="releases-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+
+    <%# ===== 再生リストタブ ===== %>
+    <div id="tab-playlists" class="tab-content hidden mt-4">
+        <div id="playlists-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </div>
+</div>
+
+<script>
+const CHANNEL_ID = <%- safeJson(channelId) %>;
+const tabCache   = {};
+let activeTab = 'home';
+
+/* =====================================================
+   タブ切り替え（データ属性からカラークラスを動的に処理）
+   ===================================================== */
+const tabBtns    = document.querySelectorAll('[data-tab]');
+const tabContents = document.querySelectorAll('.tab-content');
+tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+function switchTab(tab) {
+    activeTab = tab;
+    tabBtns.forEach(b => {
+        const on = b.dataset.tab === tab;
+        const activeColor = b.dataset.color || 'border-blue-500';
+
+        if (on) {
+            b.classList.add('text-white', 'border-b-2', activeColor);
+            b.classList.remove('text-gray-400');
+        } else {
+            b.classList.remove('text-white', 'border-b-2', activeColor);
+            b.classList.add('text-gray-400');
+        }
+    });
+    tabContents.forEach(c => c.classList.toggle('hidden', c.id !== 'tab-' + tab));
+    if (tab !== 'home') loadTab(tab, null);
+}
+
+/* =====================================================
+   タブデータ AJAX 読み込み
+   ===================================================== */
+async function loadTab(tab, sort, forceReload) {
+    const key = tab + (sort ? ':' + sort : '');
+    const container = getContainer(tab);
+    if (!container) return;
+
+    if (!forceReload && tabCache[key]) {
+        renderItems(tab, tabCache[key]);
+        return;
+    }
+
+    const emptySpan = tab === 'shorts' ? 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5' : 'col-span-3';
+    container.innerHTML = `<div class="${emptySpan} text-center py-12 text-gray-400">読み込み中...</div>`;
+
+    try {
+        const url = `/wkt/c/${encodeURIComponent(CHANNEL_ID)}/tab/${encodeURIComponent(tab)}${sort ? '?sort=' + encodeURIComponent(sort) : ''}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const items = data.items || [];
+        tabCache[key] = items;
+        renderItems(tab, items);
+    } catch (err) {
+        console.error('Tab load error:', tab, err);
+        const errWrap = document.createElement('div');
+        errWrap.className = `${emptySpan} text-center py-12 text-red-400`;
+        errWrap.appendChild(document.createTextNode('読み込みに失敗しました。'));
+        errWrap.appendChild(document.createElement('br'));
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'mt-2 px-4 py-1 bg-gray-700 rounded hover:bg-gray-600 text-white text-sm';
+        retryBtn.textContent = '再試行';
+        retryBtn.addEventListener('click', () => loadTab(tab, sort || '', true));
+        errWrap.appendChild(retryBtn);
+        container.textContent = '';
+        container.appendChild(errWrap);
+    }
+}
+
+function getContainer(tab) { return document.getElementById(tab + '-container'); }
+
+/* =====================================================
+   アイテム描画（サーバー正規化済みデータを前提）
+   ===================================================== */
+function renderItems(tab, items) {
+    const container = getContainer(tab);
+    if (!container) return;
+
+    const emptySpan = tab === 'shorts' ? 'col-span-2 md:col-span-3 lg:col-span-4 xl:col-span-5' : 'col-span-3';
+    if (!items || items.length === 0) {
+        container.innerHTML = `<div class="${emptySpan} text-center py-12 text-gray-400">コンテンツがありません。</div>`;
+        return;
+    }
+
+    let html = '';
+    for (const item of items) {
+        if (!item || !item.id) continue;
+        if      (item.itemType === 'playlist') html += renderPlaylistCard(item);
+        else if (item.itemType === 'short')    html += renderShortCard(item);
+        else                                   html += renderVideoCard(item);
+    }
+    container.innerHTML = html || `<div class="${emptySpan} text-center py-12 text-gray-400">コンテンツがありません。</div>`;
+}
+
+/* =====================================================
+   ユーティリティ
+   ===================================================== */
+function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function safeImgSrc(url) {
+    const s = String(url || '').trim();
+    if (s.startsWith('/wkt/')) return s;
+    try {
+        const u = new URL(s);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+    } catch { return ''; }
+}
+
+/* =====================================================
+   動画カード（16:9）
+   ===================================================== */
+function renderVideoCard(v) {
+    const id       = encodeURIComponent(String(v.id || ''));
+    const title    = esc(v.title    || '');
+    const duration = esc(v.duration || '');
+    const meta     = [v.views, v.published].filter(Boolean).map(esc).join(' • ');
+
+    return `
+<div class="result-item bg-gray-800 p-4 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+    <a href="/wkt/watch/${id}" class="block relative group">
+        <img loading="lazy" src="/wkt/back/vi/${id}/mqdefault.jpg" alt="${title}"
+             class="w-full h-auto rounded aspect-video object-cover">
+        ${v.isLive ? '<span class="absolute bottom-1 right-1 bg-red-600 bg-opacity-90 text-white text-xs px-1.5 py-0.5 rounded font-medium">ライブ</span>' : duration ? `<span class="absolute bottom-1 right-1 bg-black bg-opacity-80 text-white text-xs px-1.5 py-0.5 rounded font-medium">${duration}</span>` : ''}
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+    </a>
+    <div class="mt-3">
+        <a href="/wkt/watch/${id}">
+            <p class="text-white font-bold text-sm leading-snug line-clamp-2 mb-1 hover:text-blue-400 transition">${title}</p>
+        </a>
+        ${meta ? `<p class="text-gray-500 text-xs">${meta}</p>` : ''}
+    </div>
+</div>`;
+}
+
+/* =====================================================
+   ショートカード（9:16）
+   ===================================================== */
+function renderShortCard(v) {
+    const id    = encodeURIComponent(String(v.id || ''));
+    const title = esc(v.title || '');
+    const views = esc(v.views || '');
+    return `
+<div class="result-item bg-gray-800 p-2 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+    <a href="/wkt/watch/${id}" class="block relative group">
+        <img loading="lazy" src="/wkt/back/vi/${id}/mqdefault.jpg" alt="${title}"
+             class="w-full rounded object-cover" style="aspect-ratio:9/16">
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+    </a>
+    <div class="mt-2 px-1">
+        <a href="/wkt/watch/${id}">
+            <p class="text-white font-bold text-xs leading-snug line-clamp-2 mb-1 hover:text-blue-400 transition">${title}</p>
+        </a>
+        ${views ? `<p class="text-gray-500 text-xs">${views}</p>` : ''}
+    </div>
+</div>`;
+}
+
+/* =====================================================
+   再生リストカード
+   ===================================================== */
+function renderPlaylistCard(v) {
+    const id    = encodeURIComponent(String(v.id || ''));
+    const title = esc(v.title || '');
+    const count = esc(v.count || '');
+    const thumb = esc(safeImgSrc(v.thumbnail));
+    const thumbHtml = thumb
+        ? `<img loading="lazy" src="${thumb}" alt="${title}" class="w-full h-auto rounded aspect-video object-cover">`
+        : `<div class="w-full rounded aspect-video bg-gray-700 flex items-center justify-center text-gray-500 text-sm">サムネなし</div>`;
+    return `
+<div class="result-item bg-gray-800 p-4 rounded-lg shadow hover:bg-gray-700 transition duration-200">
+    <a href="/wkt/p/${id}" class="block relative group">
+        ${thumbHtml}
+        <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition rounded"></div>
+    </a>
+    <div class="mt-3">
+        <a href="/wkt/p/${id}">
+            <p class="text-white font-bold text-sm leading-snug line-clamp-2 mb-1 hover:text-blue-400 transition">${title}</p>
+        </a>
+        <p class="text-gray-500 text-xs">再生リスト${count ? ' • ' + count : ''}</p>
+    </div>
+</div>`;
+}
+
+/* =====================================================
+   ページロード時に全タブを並列取得し、空タブを非表示
+   ===================================================== */
+async function initAllTabs() {
+    const tabs = ['videos', 'shorts', 'live', 'releases', 'playlists'];
+    const results = await Promise.all(tabs.map(async tab => {
+        try {
+            const url = `/wkt/c/${encodeURIComponent(CHANNEL_ID)}/tab/${tab}`;
+            const res = await fetch(url);
+            if (!res.ok) return { tab, items: [] };
+            const data = await res.json();
+            return { tab, items: data.items || [] };
+        } catch (err) {
+            console.error('Tab preload error:', tab, err);
+            return { tab, items: [] };
+        }
+    }));
+
+    for (const { tab, items } of results) {
+        tabCache[tab] = items;
+        if (!items || items.length === 0) {
+            const btn = document.querySelector(`[data-tab="${tab}"]`);
+            if (btn) btn.style.display = 'none';
+        }
+    }
+}
+
+initAllTabs();
+</script>
+
+</body>
+</html>

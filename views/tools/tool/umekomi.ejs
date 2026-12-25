@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サイト埋め込み</title>
+    <script src="/js/tailwindcss.js"></script>
+</head>
+<body class="flex flex-col h-screen bg-slate-50 font-sans text-slate-800">
+
+    <div id="urlContainer" class="flex items-center gap-3 p-4 bg-white border-b border-slate-200 shadow-sm z-10">
+        <input 
+            type="text" 
+            id="urlInput" 
+            placeholder="URLを入力してください (例: example.com)" 
+            class="flex-1 px-4 py-2 text-base border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder-slate-400"
+        >
+        <button 
+            id="loadButton" 
+            class="px-6 py-2 text-base font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-700 active:scale-98 transition-all shadow-sm whitespace-nowrap"
+        >
+            読み込む
+        </button>
+    </div>
+
+    <div id="urlError" class="hidden px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border-b border-red-200"></div>
+
+    <div id="iframeContainer" class="flex-1 w-full bg-slate-100">
+        <iframe id="siteFrame" class="w-full h-full border-none" referrerpolicy="no-referrer"></iframe>
+    </div>
+
+    <script>
+        function showUrlError(msg) {
+            const errEl = document.getElementById('urlError');
+            errEl.textContent = msg;
+            errEl.classList.remove('hidden');
+        }
+
+        function loadSite() {
+            const errEl = document.getElementById('urlError');
+            errEl.classList.add('hidden');
+            let url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                showUrlError('URLを入力してください');
+                return;
+            }
+            if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(url)) {
+                url = 'https://' + url;
+            }
+            let parsed;
+            try {
+                parsed = new URL(url);
+            } catch {
+                showUrlError('有効な http:// または https:// のURLを入力してください');
+                return;
+            }
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+                showUrlError('http:// または https:// のURLのみ埋め込めます');
+                return;
+            }
+            document.getElementById('siteFrame').src = parsed.href;
+        }
+
+        document.getElementById('loadButton').addEventListener('click', loadSite);
+
+        document.getElementById('urlInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                loadSite();
+            }
+        });
+    </script>
+</body>
+</html>

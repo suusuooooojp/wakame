@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV</title>
+    <script src="/js/tailwindcss.js"></script>
+    <link rel="stylesheet" href="/css/page.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <!-- tsukumijima/DPlayer (masterの最新)。DPlayerは window.Hls を自動で利用する。CSSはJSに同梱 -->
+    <script src="https://cdn.jsdelivr.net/gh/tsukumijima/DPlayer@master/dist/DPlayer.min.js"></script>
+</head>
+<body class="bg-gray-900 font-sans min-h-screen flex flex-col m-0 p-0 overflow-hidden text-white">
+    
+    <button class="back-button fixed top-5 left-5 z-50 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-lg transform transition-all duration-300 ease-in-out flex items-center space-x-2" onclick="window.location.href='/wkt'">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+        <span>戻る</span>
+    </button>
+
+    <button class="fixed top-5 right-5 z-50 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded-lg shadow-lg transform transition-all duration-300 ease-in-out flex items-center space-x-2" onclick="openModal()">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>再生方法</span>
+    </button>
+
+    <div class="flex-grow w-full h-screen pt-20 pb-4 px-4 box-border flex flex-col lg:flex-row gap-4">
+        
+        <div class="w-full lg:w-[75%] aspect-video lg:aspect-auto lg:h-full bg-black rounded-2xl shadow-lg border-none flex items-center justify-center overflow-hidden flex-shrink-0" id="player-container">
+            <p class="text-gray-400 text-lg">リストからチャンネルを選択してください</p>
+        </div>
+
+        <div class="w-full lg:w-[25%] flex-grow lg:h-full bg-gray-800 rounded-2xl shadow-lg p-4 flex flex-col min-h-0">
+            <h2 class="text-xl font-bold mb-3 border-b border-gray-600 pb-2 flex-shrink-0">チャンネル一覧</h2>
+            
+            <div id="region-nav" class="flex flex-wrap gap-2 mb-4 flex-shrink-0">
+            </div>
+
+            <div id="channel-list" class="space-y-4 overflow-y-auto flex-grow px-1 custom-scrollbar relative">
+            </div>
+        </div>
+
+    </div>
+
+    <div id="info-modal" class="fixed inset-0 bg-black bg-opacity-75 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-gray-800 rounded-2xl max-w-md w-full max-h-[80vh] flex flex-col p-6 shadow-2xl border border-gray-700">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-3">
+                <h3 class="text-xl font-bold text-white">再生方法を選択</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white transition duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="overflow-y-auto space-y-3">
+                <p class="text-sm text-gray-300 mb-3">両方のソース（HLS / YouTube）に対応しているチャンネルの場合に優先する再生方法を選択します。<br><br>ちなみに再生方法によって放送内容に多少の差異が含まれることがあります。</p>
+                
+                <button id="mode-btn-hls" onclick="setPlayMode('hls')" class="play-mode-option-btn w-full text-left bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition duration-200 flex flex-col mb-2">
+                    <span class="font-bold text-white text-md">通常</span>
+                    <span class="text-xs text-gray-400 mt-1 px-2 py-1 bg-gray-900 rounded inline-block w-max">通常のライブストリームURLを使用</span>
+                </button>
+
+                <button id="mode-btn-education" onclick="setPlayMode('education')" class="play-mode-option-btn w-full text-left bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition duration-200 flex flex-col mb-2">
+                    <span class="font-bold text-white text-md">Education</span>
+                    <span class="text-xs text-gray-400 mt-1 px-2 py-1 bg-gray-900 rounded inline-block w-max">YouTubeEducationを埋め込んで再生</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // サーバーから渡されたJSONデータを取得
+        const tvData = <%- tvData %>;
+        
+        // 翻訳マッピング
+        const regionsMap = {
+            "na": "北米",
+            "eu": "ヨーロッパ",
+            "latam": "中南米",
+            "asia": "アジア",
+            "me": "中東",
+            "africa": "アフリカ",
+            "oc": "オセアニア"
+        };
+
+        const genresMap = {
+            "full": "全ジャンル",
+            "tech": "テクノロジー・ビジネス",
+            "optional": "その他"
+        };
+
+        const regionNav = document.getElementById('region-nav');
+        const channelList = document.getElementById('channel-list');
+        const playerContainer = document.getElementById('player-container');
+        let currentPlayer = null; // DPlayerのインスタンス
+        let currentSelectedItem = null; // 現在選択中のチャンネル情報
+        let currentPlayMode = localStorage.getItem('tv_play_mode') || 'hls'; // 'hls' または 'education'
+        let playToken = 0; // 再生のたびに増やし、古い再生の処理が後から画面を上書きしないようにする
+
+        // ページを開いたときに一度だけ取得し、このページ内のYouTube再生で共有する。
+        // ページを再読み込み／新規表示するとスクリプトが再実行され、最新値を取得し直す。
+        const youtubeParamPromise = fetch('/wkt/yt/edurl')
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.text();
+            })
+            .catch(error => {
+                console.error("Failed to fetch YouTube URL parameters:", error);
+                return "";
+            });
+
+        // データを地域(Region)ごとに整理
+        const groupedData = {};
+        // HLSのURL・動画ID・再生リストIDがすべて空の項目(再生できないチャンネル)は一覧に含めない
+        const hasValue = (v) => typeof v === 'string' && v.trim() !== '';
+        for (const [key, item] of Object.entries(tvData)) {
+            if (!item || !(hasValue(item.hlsUrl) || hasValue(item.fallbackVideoId) || hasValue(item.playlistId))) continue;
+            const regionCode = key.split('/')[0];
+            if (!groupedData[regionCode]) {
+                groupedData[regionCode] = [];
+            }
+            groupedData[regionCode].push(item);
+        }
+
+        // --- 地域ボタンの強調を更新する共通関数 ---
+        function updateActiveRegionBtn(activeRegionCode) {
+            document.querySelectorAll('.region-btn').forEach(b => {
+                if (b.dataset.region === activeRegionCode) {
+                    b.classList.remove('bg-gray-600', 'hover:bg-gray-500');
+                    b.classList.add('bg-blue-600', 'ring-2', 'ring-blue-400');
+                } else {
+                    b.classList.remove('bg-blue-600', 'ring-2', 'ring-blue-400');
+                    b.classList.add('bg-gray-600', 'hover:bg-gray-500');
+                }
+            });
+        }
+
+        // 右側のリストとジャンプボタンを生成
+        for (const [regionCode, items] of Object.entries(groupedData)) {
+            const regionName = regionsMap[regionCode] || regionCode;
+            
+            // --- ジャンプボタンの作成 ---
+            const navBtn = document.createElement('button');
+            navBtn.className = "region-btn text-xs bg-gray-600 hover:bg-gray-500 text-white py-1.5 px-3 rounded-full transition-colors duration-200";
+            navBtn.textContent = regionName;
+            navBtn.dataset.region = regionCode; // 識別用のデータ属性を追加
+            
+            navBtn.onclick = (e) => {
+                // 強調表示の更新
+                updateActiveRegionBtn(regionCode);
+
+                // スクロール処理
+                const targetHeader = document.getElementById(`region-${regionCode}`);
+                if (targetHeader) {
+                    targetHeader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                e.currentTarget.blur(); 
+            };
+            regionNav.appendChild(navBtn);
+
+            // --- 地域ヘッダーの作成 ---
+            const regionHeader = document.createElement('h3');
+            regionHeader.id = `region-${regionCode}`; 
+            regionHeader.className = `text-lg font-semibold text-blue-400 mb-2 ${channelList.children.length === 0 ? '' : 'mt-6'}`;
+            regionHeader.textContent = regionName;
+            channelList.appendChild(regionHeader);
+
+            // --- チャンネルボタンの作成 ---
+            items.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = "channel-btn w-full text-left bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition duration-200 flex flex-col mb-2";
+                
+                const genreLabel = genresMap[item.genre] || item.genre;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'font-bold text-white text-md';
+                nameSpan.textContent = String(item.name || '');
+
+                const genreSpan = document.createElement('span');
+                genreSpan.className = 'text-xs text-gray-400 mt-1 px-2 py-1 bg-gray-900 rounded inline-block w-max';
+                genreSpan.textContent = String(genreLabel || '');
+
+                btn.append(nameSpan, genreSpan);
+
+                btn.onclick = (e) => {
+                    const currentBtn = e.currentTarget;
+
+                    document.querySelectorAll('.channel-btn').forEach(b => {
+                        b.classList.remove('bg-blue-600', 'hover:bg-blue-500', 'ring-2', 'ring-inset', 'ring-blue-400');
+                        b.classList.add('bg-gray-700', 'hover:bg-gray-600');
+                    });
+
+                    currentBtn.classList.remove('bg-gray-700', 'hover:bg-gray-600');
+                    currentBtn.classList.add('bg-blue-600', 'hover:bg-blue-500', 'ring-2', 'ring-inset', 'ring-blue-400');
+
+                    // チャンネルクリック時にも対象地域の地域ボタンを強調する
+                    updateActiveRegionBtn(regionCode);
+
+                    currentSelectedItem = item;
+                    playMedia(item.hlsUrl, item.fallbackVideoId, item.playlistId);
+                    currentBtn.blur(); 
+                };
+                channelList.appendChild(btn);
+            });
+        }
+
+        // 初期表示時：一番最初の地域ボタンを強調
+        const initialRegion = Object.keys(groupedData)[0];
+        if (initialRegion) {
+            updateActiveRegionBtn(initialRegion);
+        }
+
+        // --- スクロールスパイ（スクロール位置に応じた地域ボタンの更新） ---
+        channelList.addEventListener('scroll', () => {
+            const containerRect = channelList.getBoundingClientRect();
+            const headers = document.querySelectorAll('h3[id^="region-"]');
+            let activeRegionCode = null;
+
+            // リストの一番下までスクロールしきった場合の判定
+            const isAtBottom = channelList.scrollHeight - channelList.scrollTop - channelList.clientHeight <= 10;
+
+            if (isAtBottom && headers.length > 0) {
+                activeRegionCode = headers[headers.length - 1].id.replace('region-', '');
+            } else {
+                // 下から順にヘッダーをチェックし、コンテナの上部付近を越えているものを探す
+                for (let i = headers.length - 1; i >= 0; i--) {
+                    const headerRect = headers[i].getBoundingClientRect();
+                    // 80pxの余裕を持たせて、画面に十分入ったら切り替わるようにする
+                    if (headerRect.top <= containerRect.top + 80) {
+                        activeRegionCode = headers[i].id.replace('region-', '');
+                        break;
+                    }
+                }
+            }
+
+            // どれにも引っかからなかった場合（一番上にいる場合など）は最初の要素を選択
+            if (!activeRegionCode && headers.length > 0) {
+                activeRegionCode = headers[0].id.replace('region-', '');
+            }
+
+            if (activeRegionCode) {
+                updateActiveRegionBtn(activeRegionCode);
+            }
+        });
+
+        // --- 再生方法モーダルの操作 ---
+        function openModal() {
+            document.getElementById('info-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        document.getElementById('info-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        function setPlayMode(mode) {
+            currentPlayMode = mode;
+            localStorage.setItem('tv_play_mode', mode);
+            updatePlayModeUI();
+            if (currentSelectedItem) {
+                playMedia(currentSelectedItem.hlsUrl, currentSelectedItem.fallbackVideoId, currentSelectedItem.playlistId);
+            }
+        }
+
+        function updatePlayModeUI() {
+            const btnHls = document.getElementById('mode-btn-hls');
+            const btnEdu = document.getElementById('mode-btn-education');
+
+            if (!btnHls || !btnEdu) return;
+
+            if (currentPlayMode === 'education') {
+                btnHls.className = "play-mode-option-btn w-full text-left bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition duration-200 flex flex-col mb-2";
+                btnEdu.className = "play-mode-option-btn w-full text-left bg-blue-600 hover:bg-blue-500 ring-2 ring-inset ring-blue-400 p-3 rounded-lg transition duration-200 flex flex-col mb-2";
+            } else {
+                btnHls.className = "play-mode-option-btn w-full text-left bg-blue-600 hover:bg-blue-500 ring-2 ring-inset ring-blue-400 p-3 rounded-lg transition duration-200 flex flex-col mb-2";
+                btnEdu.className = "play-mode-option-btn w-full text-left bg-gray-700 hover:bg-gray-600 p-3 rounded-lg transition duration-200 flex flex-col mb-2";
+            }
+        }
+
+        // 初期表示時にUI選択状態を同期
+        updatePlayModeUI();
+
+        // 複数画質のm3u8(マスタープレイリスト)なら、画質ごとのURLの一覧を返す。取得できなければ空配列
+        async function fetchQualityList(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) return [];
+                const text = await response.text();
+                if (!text.includes('#EXT-X-STREAM-INF')) return [];
+
+                const base = new URL(url);
+                const lines = text.split(/\r?\n/);
+                const list = [];
+                lines.forEach((line, i) => {
+                    if (!line.startsWith('#EXT-X-STREAM-INF')) return;
+                    const uri = lines.slice(i + 1).find(l => l.trim() !== '' && !l.startsWith('#'));
+                    if (!uri) return;
+                    const resMatch = /RESOLUTION=\d+x(\d+)/.exec(line);
+                    const bwMatch = /BANDWIDTH=(\d+)/.exec(line);
+                    const fpsMatch = /FRAME-RATE=([\d.]+)/.exec(line);
+                    const fps = fpsMatch ? Math.round(Number(fpsMatch[1])) : 0; // 59.94 → 60 のように丸める
+                    const height = resMatch ? Number(resMatch[1]) : 0;
+                    const bitrate = bwMatch ? Number(bwMatch[1]) : 0;
+                    // 映像のコーデックが無い(音声だけの)バリアントは画質に含めない。CODECS が無い場合は判断できないので残す
+                    const codecsMatch = /CODECS="([^"]*)"/.exec(line);
+                    const hasVideoCodec = !codecsMatch || /avc1|hvc1|hev1|vp0?9|av01/.test(codecsMatch[1]);
+                    if (!hasVideoCodec) return;
+                    list.push({
+                        name: height ? `${height}p${fps || ''}` : `${Math.round(bitrate / 1000)}kbps`, // 例: 1080p60
+                        url: new URL(uri.trim(), base).href,
+                        height,
+                        bitrate
+                    });
+                });
+                // 高画質順に並べる
+                return list.sort((a, b) => (b.height - a.height) || (b.bitrate - a.bitrate));
+            } catch (error) {
+                console.error('Failed to fetch quality list:', error);
+                return [];
+            }
+        }
+
+        // 画質も音声も選べない時は、歯車(設定)ボタンを隠す
+        function updateSettingsButton(dp) {
+            const button = dp.container.querySelector('.dplayer-setting');
+            if (!button) return;
+            const quality = dp.options.video.quality;
+            const hasQuality = Array.isArray(quality) && quality.length >= 2;
+            const audioCount = dp.plugins.hls && dp.plugins.hls.audioTracks ? dp.plugins.hls.audioTracks.length : 0;
+            button.style.display = (hasQuality || audioCount >= 2) ? '' : 'none';
+        }
+
+        // --- 音声選択(DPlayerの歯車メニュー「音声」の中に、hls.jsの全音声トラックを並べる) ---
+        function bindAudioMenu(dp, audioState) {
+            const hls = dp.plugins.hls;
+            if (!hls || !window.Hls || audioState.boundHls === hls) return;
+            audioState.boundHls = hls;
+
+            const settingBox = dp.template.settingBox;
+            const panel = dp.container.querySelector('.dplayer-setting-audio-panel');
+            const audioValue = dp.container.querySelector('.dplayer-setting-audio .dplayer-label-value');
+            if (!panel || !audioValue) return;
+
+            // DPlayer 標準は、音声を切り替えるたびに「主音声／副音声」の文字を書き込む。
+            // 表示はこちらで行うため、文字の書き込みだけ止める(保持する値は従来どおり更新する)
+            dp.setting.setCurrentAudio = (audio) => {
+                dp.setting.currentAudio = audio;
+            };
+
+            // DPlayer 標準の「主音声／副音声」の2項目は、自前の一覧に置き換える。
+            // 見た目(チェック印を含む)は、元の項目を複製して使う
+            const originalItems = panel.querySelectorAll('.dplayer-setting-audio-item');
+            const template = originalItems[0].cloneNode(true);
+            template.classList.remove('dplayer-setting-audio-current');
+            originalItems.forEach((el) => el.remove());
+
+            const trackName = (track, i) => track.name || track.lang || `音声 ${i + 1}`;
+
+            // 選択中の番号: 自分で選んだものを優先し、無ければ hls.js の既定
+            const currentIndex = () => {
+                if (audioState.selected !== null && audioState.selected < hls.audioTracks.length) {
+                    return audioState.selected;
+                }
+                // hls.js は読み込み直後に -1 を返すことがあるため、その場合は先頭(既定)を表示する
+                return hls.audioTrack >= 0 ? hls.audioTrack : 0;
+            };
+
+            const render = () => {
+                const tracks = hls.audioTracks || [];
+                const current = currentIndex();
+                panel.querySelectorAll('.dplayer-setting-audio-item').forEach((el) => el.remove());
+                tracks.forEach((track, i) => {
+                    const item = template.cloneNode(true);
+                    item.classList.toggle('dplayer-setting-audio-current', i === current);
+                    item.querySelector('.dplayer-label').textContent = trackName(track, i);
+                    item.addEventListener('click', () => {
+                        audioState.selected = i;
+                        hls.audioTrack = i;
+                        settingBox.classList.remove('dplayer-setting-box-audio');
+                        render();
+                    });
+                    panel.appendChild(item);
+                });
+                settingBox.style.setProperty('--audio-length', String(tracks.length));
+                if (tracks[current]) audioValue.textContent = trackName(tracks[current], current);
+            };
+
+            // 画質切り替えの直後は、DPlayer が主音声／副音声へ戻すことがあるので、自分の選択を再適用する
+            const applySelected = () => {
+                if (audioState.selected !== null && audioState.selected < hls.audioTracks.length) {
+                    hls.audioTrack = audioState.selected;
+                }
+            };
+
+            // DPlayer 側の処理の後に登録されるため、ここで最後に上書きされる
+            hls.on(window.Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+                applySelected();
+                render();
+                updateSettingsButton(dp);
+            });
+            hls.on(window.Hls.Events.AUDIO_TRACK_SWITCHED, () => {
+                render();
+            });
+
+            applySelected();
+            render();
+        }
+
+        // 動画再生のロジック
+        async function playMedia(hlsUrl, fallbackVideoId, playlistId) {
+            const myToken = ++playToken;
+            if (currentPlayer) {
+                currentPlayer.destroy();
+                currentPlayer = null;
+            }
+
+            const hasHls = hlsUrl && hlsUrl.trim() !== "";
+            const videoId = (fallbackVideoId || "").trim();
+            const listId = (playlistId || "").trim();
+            // 動画IDか再生リストIDのどちらか(または両方)があればYouTube再生できる
+            const hasFallback = videoId !== "" || listId !== "";
+
+            let useHls = false;
+            let useFallback = false;
+
+            // 両方のソースがある場合は選択されたモードを優先、片方のみの場合は存在する方を採用
+            if (hasHls && hasFallback) {
+                if (currentPlayMode === 'education') {
+                    useFallback = true;
+                } else {
+                    useHls = true;
+                }
+            } else if (hasHls) {
+                useHls = true;
+            } else if (hasFallback) {
+                useFallback = true;
+            }
+
+            if (useHls) {
+                if (!/^https?:\/\//i.test(String(hlsUrl || '').trim())) {
+                    const p = document.createElement('p');
+                    p.className = 'text-gray-400 text-lg';
+                    p.textContent = '再生可能なメディアがありません。';
+                    playerContainer.replaceChildren(p);
+                    return;
+                }
+                // 複数画質のm3u8なら、画質の一覧を DPlayer の video.quality に渡す(DPlayer標準の設定メニューで切り替え)
+                const variants = await fetchQualityList(hlsUrl);
+                if (myToken !== playToken) return; // 取得中に別の動画が選ばれた場合は中断
+
+                const dpDiv = document.createElement('div');
+                dpDiv.id = 'dplayer';
+                dpDiv.className = 'w-full h-full';
+                playerContainer.replaceChildren(dpDiv);
+
+                const videoOption = { url: hlsUrl, type: 'hls' };
+                if (variants.length >= 2) {
+                    videoOption.quality = [
+                        { name: '自動', url: hlsUrl, type: 'hls' },
+                        ...variants.map(v => ({ name: v.name, url: v.url, type: 'hls' }))
+                    ];
+                    videoOption.defaultQuality = 0; // 最初は「自動」
+                }
+
+                currentPlayer = new DPlayer({
+                    container: document.getElementById('dplayer'),
+                    live: true,
+                    autoplay: true,
+                    lang: 'ja',
+                    video: videoOption,
+                    subtitle: {
+                        // 字幕ボタン(オン/オフ)を出すための指定。
+                        // 'webvtt' だと video に crossorigin 属性と空の<track>が付くため、副作用のない 'aribb24' を使う。
+                        // 実際の字幕表示は下の setSubtitle() が hls.js のトラックを切り替えて行う。
+                        type: 'aribb24'
+                    }
+                });
+
+                // --- DPlayerの字幕ボタンと hls.js の字幕/キャプショントラックを連動 ---
+                // 画質を切り替えると hls.js と video が作り直されることがあるため、都度 dp.plugins.hls / dp.video を取り直す
+                const dp = currentPlayer;
+                const isSubtitleOn = () => !!dp.user.get('subtitle');
+
+                const setSubtitle = (show) => {
+                    const hls = dp.plugins.hls;
+                    if (hls) {
+                        // マニフェスト内の字幕トラック(EXT-X-MEDIA TYPE=SUBTITLES)。未選択なら DEFAULT 指定、無ければ先頭を選ぶ
+                        if (show && hls.subtitleTrack === -1 && hls.subtitleTracks && hls.subtitleTracks.length) {
+                            const def = hls.subtitleTracks.findIndex((t) => t.default);
+                            hls.subtitleTrack = def >= 0 ? def : 0;
+                        }
+                        hls.subtitleDisplay = show;
+                    }
+                    // 映像内蔵のキャプション(CEA-608/708)や、hls.jsを使わない再生(Safari標準)の字幕トラック
+                    let shown = false;
+                    for (const t of Array.from(dp.video.textTracks)) {
+                        if (t.kind === 'captions' || (!hls && t.kind === 'subtitles')) {
+                            t.mode = (show && !shown) ? 'showing' : 'hidden';
+                            if (show) shown = true;
+                        }
+                    }
+                };
+
+                dp.on('subtitle_show', () => setSubtitle(true));
+                dp.on('subtitle_hide', () => setSubtitle(false));
+
+                // 字幕データがあるときだけ字幕ボタンを表示する
+                const subtitleBtn = dp.container.querySelector('.dplayer-subtitle-btn');
+                const hasSubtitle = () => {
+                    const hls = dp.plugins.hls;
+                    return !!(hls && hls.subtitleTracks && hls.subtitleTracks.length) ||
+                        Array.from(dp.video.textTracks).some((t) => t.kind === 'captions' || t.kind === 'subtitles');
+                };
+
+                // トラックは再生開始後に追加されるので、追加・更新のたびにボタンの表示とオン/オフ状態を反映し直す
+                const refreshSubtitle = () => {
+                    if (subtitleBtn) subtitleBtn.style.display = hasSubtitle() ? '' : 'none';
+                    setSubtitle(isSubtitleOn());
+                };
+
+                // video の textTracks は video 要素ごとに1回だけ付ける
+                let boundVideo = null;
+                const bindVideo = () => {
+                    if (dp.video === boundVideo) return;
+                    boundVideo = dp.video;
+                    boundVideo.textTracks.addEventListener('addtrack', refreshSubtitle);
+                    boundVideo.textTracks.addEventListener('removetrack', refreshSubtitle);
+                };
+
+                // hls.js のイベントは、hls.js を作り直すたびに付け直す
+                const bindHlsEvents = () => {
+                    const hls = dp.plugins.hls;
+                    if (hls && window.Hls) {
+                        hls.on(window.Hls.Events.MANIFEST_PARSED, refreshSubtitle);
+                        hls.on(window.Hls.Events.SUBTITLE_TRACKS_UPDATED, refreshSubtitle);
+                    }
+                };
+
+                // 画質切り替えが終わったら、字幕と音声の連動をつなぎ直す
+                const audioState = { selected: null, boundHls: null };
+                dp.on('quality_end', () => {
+                    bindVideo();
+                    bindHlsEvents();
+                    bindAudioMenu(dp, audioState);
+                    updateSettingsButton(dp);
+                    refreshSubtitle();
+                });
+
+                bindVideo();
+                bindHlsEvents();
+                bindAudioMenu(dp, audioState);
+                updateSettingsButton(dp);
+                refreshSubtitle();
+            } else if (useFallback) {
+                // ページ表示時に開始した一度きりの取得結果を、再生のたびに再利用する。
+                const paramText = await youtubeParamPromise;
+                if (myToken !== playToken) return;
+
+                // 動画IDがあれば動画IDだけを使い、無いときだけ再生リストIDを使う
+                //  - 動画IDあり(再生リストIDの有無は問わない): /embed/動画ID?...&playlist=動画ID
+                //  - 動画IDなし・再生リストIDのみ          : /embed/videoseries?...&list=再生リストID
+                let embedPath;
+                let extraParam;
+                if (videoId) {
+                    embedPath = encodeURIComponent(videoId);
+                    extraParam = `playlist=${encodeURIComponent(videoId)}`;
+                } else {
+                    embedPath = 'videoseries';
+                    extraParam = `list=${encodeURIComponent(listId)}`;
+                }
+
+                // サーバーから受け取ったパラメーターは形式確認のうえそのまま使う(先頭の ? や & だけ除く)
+                const rawParam = paramText.trim().replace(/^[?&]+/, '');
+                const baseQuery = /^[a-zA-Z0-9_=&%-]*$/.test(rawParam) ? rawParam : '';
+                const query = baseQuery ? `${baseQuery}&${extraParam}` : extraParam;
+                const embedUrl = `https://www.youtubeeducation.com/embed/${embedPath}?${query}`;
+
+                const iframe = document.createElement('iframe');
+                iframe.src = embedUrl;
+                iframe.className = 'w-full h-full rounded-2xl shadow-lg border-none bg-black';
+                iframe.allow = 'fullscreen; autoplay';
+                iframe.title = 'YouTube Education Video';
+                playerContainer.replaceChildren(iframe);
+            } else {
+                const p = document.createElement('p');
+                p.className = 'text-gray-400 text-lg';
+                p.textContent = '再生可能なメディアがありません。';
+                playerContainer.replaceChildren(p);
+            }
+        }
+    </script>
+
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(31, 41, 55, 1); 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: rgba(75, 85, 99, 1); 
+            border-radius: 10px;
+        }
+        /* 音声の件数に合わせて、設定パネルの表示の高さを変える(DPlayer の標準は2項目分の固定値) */
+        .dplayer .dplayer-setting-box.dplayer-setting-box-audio {
+            clip-path: inset(calc(100% - (30px * var(--audio-length, 2)) - 54px) 0 0 round 7px) !important;
+        }
+    </style>
+</body>
+</html>
